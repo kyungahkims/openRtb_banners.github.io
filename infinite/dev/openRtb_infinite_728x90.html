@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>카카오 배너</title>
+	<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+	<script>
+		window.__mobonProducts = [{{productList}}];
+		window.__mobonPreload = (() => {
+			try {
+				const first = window.__mobonProducts[0];
+				if (!first || !first.img) return;
+				const link = document.createElement('link');
+				link.rel = 'preload';
+				link.as = 'image';
+				link.href = first.img;
+				link.fetchPriority = 'high';
+				document.head.appendChild(link);
+			} catch (e) {}
+		})();
+	</script>
+	<style>
+		/* 1. 웹 폰트 head 에서 비동기 로드 */
+
+		/* 2. 배너 & 이미지 규격 */
+		:root {
+			--width: 728px;
+			--height: 90px;
+		}
+
+		/* 3. 공통사항 */
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		.mobonLogo {
+			position: absolute;
+			top: 2px;
+			right: 2px;
+			width: 11px;
+			height: 11px;
+			background: url('https://img.mobon.net/newAd/img/logoImg/mobonLogo02.png') center / 11px 11px;
+			opacity: 0.8;
+			z-index: 1001;
+			cursor: pointer;
+		}
+
+		.mobonLogo:hover {
+			width: 73px;
+			height: 15px;
+			background: url('https://img.mobon.net/newAd/img/logoImg/mobonLogo_over02.png') center / 73px 15px;
+		}
+
+		.mobon_reset {
+			position: relative;
+			width: var(--width);
+			height: var(--height);
+			font-family: "pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+			overflow: hidden;
+		}
+
+		.mobon_banner {
+			display: flex;
+			width: 100%;
+			height: 100%;
+			background: #fff;
+			cursor: pointer;
+		}
+
+		/* 4. 해당 사이즈 배너 */
+		.shop_logo {
+			flex: 0 0 136px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			padding: 0 12px;
+			border-right: 1px solid #e5e5e5;
+		}
+
+		.shop_logo img {
+			display: block;
+			max-width: 100%;
+			max-height: 34px;
+		}
+
+		.n4 .shop_logo {
+			flex-basis: 181px;
+		}
+
+		.shop_logo {
+			flex-direction: column;
+			gap: 7px;
+		}
+
+		.shop_logo img {
+			max-height: 30px;
+		}
+
+		.max_badge {
+			padding: 0 6px;
+			border-radius: 3px;
+			background: #e60012;
+			color: #fff;
+			font-size: 10px;
+			font-weight: 700;
+			line-height: 18px;
+			letter-spacing: -0.3px;
+			white-space: nowrap;
+		}
+
+		.max_badge b {
+			font-size: 12px;
+			font-weight: 800;
+		}
+
+		.max_badge:empty {
+			display: none;
+		}
+
+		.items {
+			flex: 1;
+			display: flex;
+			min-width: 0;
+			overflow: hidden;
+		}
+
+		.slider_btn {
+			position: absolute;
+			top: 36px;
+			z-index: 5;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 16px;
+			height: 18px;
+			padding: 0;
+			border: none;
+			background: rgba(0,0,0,.45);
+			color: #fff;
+			cursor: pointer;
+			transition: background .2s;
+		}
+
+		.slider_btn svg {
+			width: 9px;
+			height: 9px;
+		}
+
+		.slider_btn:hover {
+			background: rgba(0,0,0,.7);
+		}
+
+		.prev_btn {
+			left: 136px;
+			border-radius: 0 4px 4px 0;
+		}
+
+		.next_btn {
+			right: 0;
+			border-radius: 4px 0 0 4px;
+		}
+
+		.strip {
+			display: flex;
+			flex: 1;
+			min-width: 0;
+			height: 100%;
+		}
+
+		.strip.no_anim * {
+			transition: none !important;
+		}
+
+		.item {
+			position: relative;
+			flex: 1 1 0;
+			min-width: 0;
+			overflow: hidden;
+			text-decoration: none;
+		}
+
+		.item img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform .4s ease;
+		}
+
+		.item.active img {
+			transform: scale(1.08);
+		}
+
+		.item::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border: 2px solid #e60012;
+			opacity: 0;
+			transition: opacity .25s;
+			pointer-events: none;
+			z-index: 2;
+		}
+
+		.item.active::after {
+			opacity: 1;
+		}
+
+		.is-panning {
+			object-position: left top;
+			animation: panImage 5s ease-in-out infinite alternate;
+		}
+
+		@keyframes panImage {
+			0% {
+				object-position: left top;
+			}
+
+			100% {
+				object-position: right bottom;
+			}
+		}
+
+		.inf {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			padding: 22px 6px 6px;
+			background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.65));
+		}
+
+		.pnm {
+			font-size: 11px;
+			line-height: 1.3;
+			letter-spacing: -0.4px;
+			color: #fff;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			text-shadow: 0 1px 2px rgba(0,0,0,.3);
+		}
+
+		.org_price {
+			display: none;
+		}
+
+		.price_box {
+			display: inline-flex;
+			align-items: stretch;
+			margin-top: 3px;
+			background: #e60012;
+		}
+
+		.sale_rate,
+		.sale_price {
+			display: none;
+		}
+
+		.sale .sale_rate,
+		.sale .sale_price {
+			display: block;
+		}
+
+		.sale .original_price {
+			display: none;
+		}
+
+		.sale_price,
+		.original_price {
+			padding: 2px 5px 3px;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: -0.7px;
+			line-height: 1.2;
+			color: #fff;
+			white-space: nowrap;
+		}
+
+		.sale .sale_rate,
+		.price_box:not(.sale)::before {
+			display: flex;
+			align-items: center;
+			padding: 0 10px 0 5px;
+			color: #e60012;
+			font-size: 11px;
+			font-weight: 800;
+			white-space: nowrap;
+		}
+
+		.price_box:not(.sale)::before {
+			content: "SNS 핫템";
+			font-size: 11px;
+			letter-spacing: 0;
+		}
+
+		.sale .sale_rate:empty {
+			display: none;
+		}
+
+		.items:not(.side) .inf {
+			padding: 20px 0 0;
+		}
+
+		.items:not(.side) .pnm {
+			padding: 0 4px 2px;
+			text-align: center;
+		}
+
+		.items:not(.side) .price_box {
+			display: flex;
+			width: 100%;
+			height: 15px;
+			margin-top: 0;
+		}
+
+		.items:not(.side) .sale_price,
+		.items:not(.side) .original_price {
+			flex: 1;
+			min-width: 0;
+			padding: 0 4px;
+			text-align: center;
+			font-size: 11px;
+			line-height: 15px;
+		}
+
+		.items:not(.side) .sale .sale_rate,
+		.items:not(.side) .price_box:not(.sale)::before {
+			flex: 0 0 46px;
+			justify-content: center;
+			padding: 0 6px 0 0;
+			font-size: 10px;
+			line-height: 20px;
+			background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='46' height='20' viewBox='0 0 46 20'><path d='M0 0H39L46 10L39 20H0Z' fill='%23fff'/></svg>") no-repeat 0 0 / 100% 100%;
+		}
+
+		.items:not(.side) .price_box:not(.sale)::before {
+			font-size: 10px;
+			letter-spacing: -0.5px;
+		}
+
+		.badge {
+			position: absolute;
+			top: 0;
+			left: 0;
+			z-index: 2;
+			padding: 0 3px;
+			border-radius: 0 0 3px 0;
+			background: #e60012;
+			color: #fff;
+			font-size: 9px;
+			font-weight: 700;
+			line-height: 14px;
+			letter-spacing: -0.3px;
+		}
+
+		.badge em {
+			font-style: normal;
+			font-size: 7px;
+		}
+
+		.badge.hot {
+			font-size: 7px;
+			letter-spacing: 0.5px;
+		}
+
+		.badge {
+			opacity: 0;
+			transition: opacity .25s;
+		}
+
+		.item.active .badge {
+			opacity: 1;
+		}
+
+		.cta {
+			display: none;
+		}
+
+		.one .item::after {
+			display: none;
+		}
+
+		.items .sale .sale_rate,
+		.items .price_box:not(.sale)::before {
+			display: none !important;
+		}
+
+		.items:not(.side) .inf {
+			opacity: 0;
+			transform: translateY(10px);
+			transition: opacity .25s, transform .25s;
+		}
+
+		.items:not(.side) .item.active .inf {
+			opacity: 1;
+			transform: none;
+		}
+
+		.side .org_price,
+		.side .price_box {
+			opacity: 0;
+			transform: translateY(6px);
+			transition: opacity .25s, transform .25s;
+		}
+
+		.side .item.active .org_price,
+		.side .item.active .price_box {
+			opacity: 1;
+			transform: none;
+		}
+
+		.side .item {
+			display: flex;
+			align-items: center;
+		}
+
+		.side .item img {
+			flex: 0 0 90px;
+			width: 90px;
+		}
+
+		.side .inf {
+			position: static;
+			flex: 1;
+			min-width: 0;
+			padding: 0 16px;
+			background: none;
+		}
+
+		.side .pnm {
+			font-size: 14px;
+			color: #201e1d;
+			text-shadow: none;
+		}
+
+		.side .org_price {
+			display: block;
+			margin-top: 4px;
+			font-size: 12px;
+			color: #999;
+			text-decoration: line-through;
+		}
+
+		.side .org_price:empty {
+			display: none;
+		}
+
+		.side .price_box {
+			margin-top: 5px;
+		}
+
+		.side .sale_price,
+		.side .original_price {
+			padding: 4px 7px;
+			font-size: 16px;
+			line-height: 20px;
+		}
+
+		.side .sale .sale_rate,
+		.side .price_box:not(.sale)::before {
+			background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='68' height='28' viewBox='0 0 68 28'><path d='M0.5 0.5H61L67.5 14L61 27.5H0.5Z' fill='%23fff' stroke='%23e60012' stroke-width='1'/></svg>") no-repeat 0 0 / 100% 100%;
+			flex: 0 0 68px;
+			justify-content: center;
+			padding: 0 7px 0 0;
+			font-size: 13px;
+		}
+
+		.side .price_box:not(.sale)::before {
+			font-size: 13px;
+		}
+
+		.side.compact .item img {
+			flex: 0 0 77.5px;
+			width: 77.5px;
+			height: 100%;
+		}
+
+		.side.compact .inf {
+			padding: 0 9px;
+		}
+
+		.side.compact .pnm {
+			font-size: 12px;
+		}
+
+		.side.compact .org_price {
+			font-size: 10px;
+		}
+
+		.side.compact .sale_price,
+		.side.compact .original_price {
+			padding: 3px 5px;
+			font-size: 13px;
+			line-height: 16px;
+		}
+
+		.side.compact .sale .sale_rate,
+		.side.compact .price_box:not(.sale)::before {
+			flex: 0 0 58px;
+			justify-content: center;
+			padding: 0 7px 0 0;
+			font-size: 11px;
+			background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='58' height='22' viewBox='0 0 58 22'><path d='M0.5 0.5H51L57.5 11L51 21.5H0.5Z' fill='%23fff' stroke='%23e60012' stroke-width='1'/></svg>") no-repeat 0 0 / 100% 100%;
+		}
+
+		.side.compact .price_box:not(.sale)::before {
+			font-size: 11px;
+		}
+
+		.one .badge {
+			display: block;
+		}
+
+		.items.one .item img {
+			flex: 0 0 180px;
+			width: 180px;
+			height: 100%;
+		}
+
+		.one .inf {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+		}
+
+		.one .pnm {
+			font-size: 15px;
+		}
+
+		.one .price_box {
+			align-self: flex-start;
+			align-items: baseline;
+			margin-top: 4px;
+			background: none;
+		}
+
+		.items.one .sale .sale_rate {
+			display: none !important;
+		}
+
+		.one .sale_price,
+		.one .original_price {
+			padding: 0;
+			font-size: 17px;
+			font-weight: 700;
+			line-height: 22px;
+		}
+
+		.one .item {
+			position: relative;
+		}
+
+		.one .inf {
+			padding: 0 150px 0 22px;
+		}
+
+		.one .sale_price,
+		.one .original_price {
+			color: #e60012;
+		}
+
+		.one .cta {
+			display: flex;
+			position: absolute;
+			right: 22px;
+			top: 50%;
+			height: 36px;
+			margin-top: -18px;
+			padding: 0 16px;
+			align-items: center;
+			border: 1.5px solid #201e1d;
+			color: #201e1d;
+			font-size: 11px;
+			font-weight: 700;
+		}
+
+		.one .cta::after {
+			content: "›";
+			margin-left: 6px;
+			font-size: 18px;
+			line-height: 1;
+		}
+
+		.one .inf {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-content: center;
+			align-items: center;
+			column-gap: 6px;
+		}
+
+		.one .pnm {
+			grid-column: 1 / -1;
+			min-width: 0;
+		}
+
+		.one .price_box {
+			grid-row: 2;
+			grid-column: 2;
+			align-self: center;
+			justify-self: start;
+		}
+
+		.one .org_price {
+			grid-row: 2;
+			grid-column: 1;
+			margin-top: 4px;
+		}
+
+		.one .org_price:empty + .price_box {
+			grid-column: 1 / -1;
+		}
+
+		.items.side:not(.one) .org_price,
+		.items.side:not(.one) .price_box {
+			opacity: 1;
+			transform: none;
+		}
+
+		.items.side:not(.one) .price_box {
+			background: none;
+		}
+
+		.items.side:not(.one) .sale_price,
+		.items.side:not(.one) .original_price {
+			padding: 0;
+			color: #e60012;
+			font-size: 13px;
+			font-weight: 700;
+			line-height: 18px;
+		}
+
+		.items.side.compact:not(.one) .sale_price,
+		.items.side.compact:not(.one) .original_price {
+			font-size: 13px;
+			line-height: 18px;
+		}
+
+		.items.side:not(.one):not(.compact) .inf {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-content: center;
+			align-items: center;
+			column-gap: 6px;
+		}
+
+		.items.side:not(.one):not(.compact) .pnm {
+			grid-column: 1 / -1;
+			min-width: 0;
+		}
+
+		.items.side:not(.one):not(.compact) .org_price {
+			grid-row: 2;
+			grid-column: 1;
+			margin-top: 5px;
+		}
+
+		.items.side:not(.one):not(.compact) .price_box {
+			grid-row: 2;
+			grid-column: 2;
+			justify-self: start;
+		}
+
+		.items.side:not(.one):not(.compact) .org_price:empty + .price_box {
+			grid-column: 1 / -1;
+		}
+
+		.items.side:not(.one) .item::after {
+			display: none;
+		}
+
+		.items.side:not(.one) .item img {
+			transform: none;
+		}
+
+		.items.side:not(.one) .badge {
+			opacity: 1;
+		}
+
+		.items:not(.side) .item img {
+			height: 100%;
+			transition: transform .4s ease, height .3s ease;
+		}
+
+		.items:not(.side) .item.active img {
+			height: calc(100% - 15px);
+		}
+
+		.items:not(.side) .item.active .inf {
+			background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.6)) no-repeat 0 0 / 100% calc(100% - 15px);
+		}
+
+		/* 대체 배너 */
+		.fallback_banner {
+			display: none;
+			position: relative;
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+		}
+
+		.fallback_link {
+			display: block;
+			width: 100%;
+			height: 100%;
+			cursor: pointer;
+		}
+
+		.fallback_banner img {
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="mobon_reset" id="noHiddenMobon">
+		<div class="mobonLogo" onclick="window.open('{{HTTP}}/ad/linfo.php')"></div>
+		<div class="mobon_banner">
+			<div class="shop_logo"><img src="{{logo}}" alt="로고" onerror="this.onerror=null; this.src='{{HTTP}}/rtb/images/mobon.jpg'"><div class="max_badge"></div></div>
+			<div class="items"></div>
+			<div class="slider_btns"><button type="button" class="slider_btn prev_btn"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button><button type="button" class="slider_btn next_btn"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button></div>
+		</div>
+	</div>
+
+	<!-- 노출 추적 태그 -->
+	{{wp_imgtag}}
+
+	<!-- 대체 배너 영역 -->
+	<div class="fallback_banner" id="hiddenMobon">
+		<div class="mobonLogo" onclick="window.open('{{HTTP}}/ad/linfo.php')"></div>
+		<div class="fallback_link" onclick="window.open('https://mobon.net/bridge/')">
+			<img src="{{HTTP}}/servlet/image/mobon/728x90.png" alt="대체배너">
+		</div>
+	</div>
+
+	<script>
+		(() => {
+			const allProducts = window.__mobonProducts;
+
+
+			const items = document.querySelector('.items');
+			const total = allProducts.length;
+			if (!total) return;
+			const VISIBLE = 6;
+			const SLIDE = total > VISIBLE;
+			const cellHtml = (p, i) => {
+				const sale = !!p.prdt_prmct;
+				return '<div class="item" data-n="' + i + '" style="--bg:url(' + p.img + ')"><img class="img" src="' + p.img + '" decoding="async" data-pcode="' + p.pcode + '" alt="' + p.pnm + '">' + (sale && p.dc_rate ? '<span class="badge">' + p.dc_rate + '<em>%</em></span>' : '<span class="badge hot">HOT</span>') +
+					'<div class="inf"><p class="pnm">' + p.pnm + '</p>' +
+					'<div class="org_price">' + (sale ? p.price + '원' : '') + '</div>' +
+					'<div class="price_box' + (sale ? ' sale' : '') + '"><div class="sale_rate">' + (sale && p.dc_rate ? p.dc_rate + '<span>%</span>' : '') + '</div>' +
+					'<div class="sale_price">' + (sale ? p.prdt_prmct + '원' : '') + '</div><div class="original_price">' + p.price + '원</div></div><span class="cta">바로가기</span></div></div>';
+			};
+			const list = SLIDE ? allProducts.concat(allProducts.slice(0, VISIBLE)) : allProducts;
+			items.innerHTML = '<div class="strip">' + list.map((p, i) => cellHtml(p, i % total)).join('') + '</div>';
+			const strip = items.querySelector('.strip');
+			document.querySelector('.mobon_banner').classList.toggle('n4', total === 3 || total === 4);
+			const cellW = items.clientWidth / (SLIDE ? VISIBLE : total);
+			if (SLIDE) strip.querySelectorAll('.item').forEach(c => c.style.flex = '0 0 ' + cellW + 'px');
+			items.classList.toggle('side', total <= 2);
+			items.classList.toggle('one', total === 1);
+			items.classList.toggle('compact', cellW < 260);
+
+			items.classList.toggle('narrow', cellW < 115);
+
+			const maxRate = Math.max(0, ...allProducts.filter(p => p.prdt_prmct).map(p => parseInt(p.dc_rate, 10) || 0));
+			if (maxRate > 0) document.querySelector('.max_badge').innerHTML = '최대 ~<b>' + maxRate + '%</b> 할인';
+
+
+			const checkPanning = img => {
+				const wrap = img.parentElement;
+				if (!wrap.clientWidth || !wrap.clientHeight || !img.naturalWidth) return;
+				const wrapRatio = wrap.clientWidth / wrap.clientHeight;
+				const imgRatio = img.naturalWidth / img.naturalHeight;
+				const overflowPx = imgRatio > wrapRatio ? (wrap.clientHeight * imgRatio) - wrap.clientWidth : (wrap.clientWidth / imgRatio) - wrap.clientHeight;
+				const overflowRatio = imgRatio > wrapRatio ? overflowPx / wrap.clientWidth : overflowPx / wrap.clientHeight;
+				img.classList.toggle('is-panning', overflowRatio > 0.3);
+				img.style.animationDuration = overflowRatio > 0.3 ? (overflowPx <= 40 ? '3s' : '5s') : '';
+			};
+			const watchPanning = imgs => imgs.forEach(im => { if (im.complete && im.naturalWidth) checkPanning(im); else im.addEventListener('load', () => checkPanning(im)); });
+			watchPanning(items.querySelectorAll('.item img'));
+
+			const cells = [...strip.children];
+			let cur = 0, pos = 0, rel = 0, timer;
+			const on = k => { cur = k; cells.forEach((c, j) => c.classList.toggle('active', j === k)); };
+			const move = (n, anim) => {
+				strip.style.transition = anim ? 'transform .6s cubic-bezier(.65,0,.35,1)' : 'none';
+				strip.style.transform = 'translateX(' + (-cellW * n) + 'px)';
+			};
+			let snapT;
+			const jump = n => { strip.classList.add('no_anim'); pos = n; move(pos, false); on(pos + rel); void strip.offsetWidth; strip.classList.remove('no_anim'); };
+			const settle = () => { if (pos >= total) { clearTimeout(snapT); jump(pos - total); } };
+			const slideNext = () => {
+				settle();
+				pos++;
+				move(pos, true);
+				on(pos + rel);
+				if (pos === total) snapT = setTimeout(() => jump(0), 650);
+			};
+			const slidePrev = () => {
+				settle();
+				if (pos === 0) jump(total);
+				pos--;
+				move(pos, true);
+				on(pos + rel);
+			};
+			const step = () => {
+				if (!SLIDE) { on((cur + 1) % total); return; }
+				rel = rel + 1 < VISIBLE ? rel + 1 : 0;
+				on(pos + rel);
+			};
+			const start = () => { if (total <= 1) return; clearInterval(timer); timer = setInterval(step, 6000); };
+			cells.forEach((c, j) => c.addEventListener('mouseenter', () => { clearInterval(timer); on(j); }));
+			items.addEventListener('mouseleave', () => { if (SLIDE) on(pos + rel); start(); });
+
+			const prevBtn = document.querySelector('.prev_btn'), nextBtn = document.querySelector('.next_btn');
+			if (!SLIDE) document.querySelector('.slider_btns').style.display = 'none';
+			prevBtn.addEventListener('click', e => { e.stopPropagation(); SLIDE ? slidePrev() : on((cur - 1 + total) % total); start(); });
+			nextBtn.addEventListener('click', e => { e.stopPropagation(); SLIDE ? slideNext() : on((cur + 1) % total); start(); });
+			const go = n => { const p = allProducts[n]; if (p && p.purl && p.purl.indexOf('javascript') !== 0) window.open(p.purl); };
+			cells.forEach(c => c.addEventListener('click', () => go(+c.dataset.n)));
+			document.querySelector('.shop_logo').addEventListener('click', () => go(+cells[cur].dataset.n));
+			on(0);
+			start();
+
+			const boxes = [...items.querySelectorAll('.price_box')];
+			const prices = [...items.querySelectorAll('.sale_price, .original_price')];
+			const over = () => boxes.some(el => el.scrollWidth > el.clientWidth + 0.5 || el.getBoundingClientRect().right > el.closest('.item').getBoundingClientRect().right + 0.5);
+			let size = parseInt(getComputedStyle(prices[0]).fontSize, 10);
+			while (over() && size > 9) { size--; prices.forEach(el => el.style.fontSize = size + 'px'); }
+		})();
+	</script>
+	<script>
+		(() => {
+			const frameWidth = {{w}};
+			const frameHeight = {{h}};
+			const mainBanner = document.getElementById('noHiddenMobon');
+			const fallbackBanner = document.getElementById('hiddenMobon');
+			let isFallbackTriggered = false;
+			const showFallback = pcode => {
+				if (isFallbackTriggered) return;
+				isFallbackTriggered = true;
+				if (mainBanner) mainBanner.style.display = 'none';
+				if (fallbackBanner) {
+					fallbackBanner.style.display = 'block';
+					fallbackBanner.style.width = `${frameWidth}px`;
+					fallbackBanner.style.height = `${frameHeight}px`;
+				}
+				const errorUrl =
+					`{{HTTP_DR}}/rtbShop?uid=${encodeURIComponent("{{UUID}}")}&u={{USER}}&pc=${pcode || ''}&itlTpCode={{ITL_TP_CODE}}`;
+				(new Image()).src = errorUrl;
+			};
+			if (!window.__mobonProducts || !window.__mobonProducts.length) { showFallback(''); return; }
+			document.querySelectorAll('#noHiddenMobon img[data-pcode]').forEach(img => {
+				if (img.getAttribute('src') && img.complete && img.naturalHeight === 0) showFallback(img.dataset.pcode);
+				else img.addEventListener('error', e => showFallback(e.target.dataset.pcode));
+			});
+		})();
+	</script>
+</body>
+
+</html>

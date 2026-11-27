@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Kakao Infinite Banners Preview</title>
+	<style>
+		/* 1. 공통 */
+		@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: "pretendard";
+			background-color: #f4f5f7;
+			padding: 30px 30px 80px;
+		}
+
+		/* 2. 상단 패널 */
+		.control-panel {
+			position: sticky;
+			top: 0;
+			background: rgba(255, 255, 255, 0.75);
+			backdrop-filter: blur(12px);
+			-webkit-backdrop-filter: blur(12px);
+			padding: 16px 40px;
+			margin: -30px -30px 40px -30px;
+			border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+			z-index: 100;
+			display: flex;
+			align-items: center;
+			gap: 28px;
+		}
+
+		.control-panel h1 {
+			flex-shrink: 0;
+			font-size: 22px;
+			font-weight: 800;
+			color: #1a1a1a;
+			letter-spacing: -0.5px;
+		}
+
+		.control-panel p {
+			flex: 1;
+			font-size: 14px;
+			color: #444;
+		}
+
+		.control-panel p b {
+			color: #1a1a1a;
+			margin-right: 2px;
+		}
+
+		/* 3. 가격 토글 */
+		.tabs {
+			display: flex;
+			flex-shrink: 0;
+			gap: 6px;
+		}
+
+		.tabs button {
+			padding: 7px 14px;
+			border: 1px solid #dcdfe4;
+			border-radius: 999px;
+			background: #fff;
+			font-family: inherit;
+			font-size: 13px;
+			font-weight: 600;
+			color: #555;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+
+		.tabs button.on {
+			background: #1a1a1a;
+			border-color: #1a1a1a;
+			color: #fff;
+		}
+
+		/* 4. 묶음 */
+		.group+.group {
+			margin-top: 100px;
+		}
+
+		.group-title {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 24px;
+			font-size: 20px;
+			font-weight: 800;
+			color: #1a1a1a;
+			letter-spacing: -0.5px;
+		}
+
+		.group-title::before {
+			content: "";
+			width: 4px;
+			height: 18px;
+			border-radius: 2px;
+			background: #1a1a1a;
+		}
+
+		.group-title small {
+			font-size: 14px;
+			font-weight: 500;
+			color: #999;
+			letter-spacing: 0;
+		}
+
+		/* 5. 상품 수별 줄 */
+		.rows {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 30px 0;
+		}
+
+		.section {
+			display: flex;
+			width: 860px;
+			margin: 0 auto;
+			align-items: flex-start;
+			gap: 20px;
+		}
+
+		.section-title {
+			flex: 0 0 80px;
+			margin-top: 13px;
+			padding: 6px 0;
+			border-radius: 999px;
+			background: #e4e7ec;
+			text-align: center;
+			font-size: 14px;
+			font-weight: 700;
+			color: #555;
+		}
+
+		/* 6. 배너 카드 */
+		.banner-grid {
+			display: flex;
+			flex: 1;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 20px;
+			align-items: flex-start;
+		}
+
+		.banner-container {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			background: #ffffff;
+			padding: 18px 16px 16px;
+			border-radius: 16px;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+		}
+
+		.banner-title {
+			font-size: 15px;
+			font-weight: 700;
+			margin-bottom: 14px;
+			color: #1a1a1a;
+			letter-spacing: -0.3px;
+		}
+
+		iframe {
+			box-sizing: content-box;
+			display: block;
+			border: 1px solid #e6e6e6;
+			background-color: #fff;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="control-panel">
+		<h1>Kakao INFINITE 배너</h1>
+		<p>상품 수 제한이 없는 배너 (상품 수 1개부터 무제한 가능)</p>
+		<div class="tabs" id="sale">
+			<button data-q="" class="on">할인, 정가</button><button data-q="sale=1">전부 할인</button><button data-q="sale=0">전부 정가</button>
+		</div>
+	</div>
+
+	<div id="list"></div>
+
+	<script>
+		// 카드 · 줄
+		const card = (w, h, n) => '<div class="banner-container"><div class="banner-title">' + w + ' x ' + h + '</div>' +
+			'<iframe data-n="' + n + '" data-src="infinite/ui/openRtb_infinite_' + w + 'x' + h + '_ui.html" width="' + w + '" height="' + h + '" scrolling="no"></iframe></div>';
+		const row = (title, cards) => '<div class="section"><h3 class="section-title">' + title + '</h3><div class="banner-grid">' + cards + '</div></div>';
+
+		// 정방형
+		const square = row('1개', card(300, 250, 1) + card(250, 250, 1)) + row('2개 이상', card(300, 250, '') + card(250, 250, ''));
+		// 가로형
+		const wide = [1, 2, 3, 4, 5, 6, 7].map(n => row(n + (n === 7 ? '개 이상' : '개'), card(728, 90, n))).join('');
+		document.getElementById('list').innerHTML =
+			'<div class="group"><h2 class="group-title">정방형 <small>300x250 · 250x250</small></h2><div class="rows">' + square + '</div></div>' +
+			'<div class="group"><h2 class="group-title">가로형 <small>728x90</small></h2><div class="rows">' + wide + '</div></div>';
+
+		// 가격 토글
+		let sale = '';
+		const apply = () => document.querySelectorAll('iframe').forEach(f => {
+			const qs = [f.dataset.n ? 'items=' + f.dataset.n : '', sale].filter(Boolean).join('&');
+			f.src = f.dataset.src + (qs ? '?' + qs : '');
+		});
+		document.querySelectorAll('#sale button').forEach(b => b.onclick = () => {
+			document.querySelectorAll('#sale button').forEach(x => x.classList.toggle('on', x === b));
+			sale = b.dataset.q;
+			apply();
+		});
+		apply();
+	</script>
+</body>
+
+</html>
